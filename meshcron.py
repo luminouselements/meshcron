@@ -3,7 +3,10 @@ import requests
 import meshtastic
 import meshtastic.tcp_interface
 import sys
+import json
 import logging
+from logging.handlers import TimedRotatingFileHandler
+from pathlib import Path
 import time
 import os
 import errno
@@ -15,6 +18,29 @@ from datetime import datetime, timedelta
 OPENWEATHERMAP_URL = "https://api.openweathermap.org/data/2.5/weather"
 
 # --- LOGGING SETUP ---
+LOG_DIR = Path("/scripts/logs")
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+payload_logger = logging.getLogger("mesh_weather_payloads")
+payload_logger.setLevel(logging.INFO)
+payload_logger.propagate = False
+
+if not payload_logger.handlers:
+    handler = TimedRotatingFileHandler(
+        LOG_DIR / "weather_api_payloads.log",
+        when="D",
+        interval=1,
+        backupCount=14,
+        encoding="utf-8",
+    )
+    handler.setFormatter(
+        logging.Formatter(
+            "%(asctime)s %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        )
+    )
+    payload_logger.addHandler(handler)
+
 logging.basicConfig(
     filename='/scripts/logs/mesh_weather.log',
     level=logging.INFO,
@@ -84,6 +110,7 @@ def get_weather_data(city, api_key):
             try:
                 # Attempt to parse payload as authentic JSON
                 data = response.json()
+                payload_logger.info(json.dumps(data, separators=(",", ":")))
                 logging.info(f"Received weather response with status code {response.status_code}")
                 return data
             except requests.exceptions.JSONDecodeError:
@@ -213,7 +240,7 @@ def format_weather_message(weather_data, city_name):
 def main():
     parser = argparse.ArgumentParser(description="Send localized OpenWeatherMap data to a Meshtastic Node.")
     parser.add_argument("--node", type=str, default="192.168.50.49", help="IP address of the Meshtastic Node")
-    parser.add_argument("--api_key", type=str, default="OpenWeatherMap API Key", help="OpenWeatherMap API Key")
+    parser.add_argument("--api_key", type=str, default="657a00d5432de53b195e03853240e2e9", help="OpenWeatherMap API Key")
     parser.add_argument("--channel", type=int, default=5, help="Meshtastic channel index to broadcast on")
     parser.add_argument("--city", type=str, default="Tampa", help="Target city for weather tracking")
     args = parser.parse_args()
