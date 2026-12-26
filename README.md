@@ -5,10 +5,13 @@ formatted message over a Meshtastic mesh network via a local node.
 
 ## Weather Message
 
-The message includes current conditions, cloud coverage, temperature, humidity,
-pressure, visibility, sunrise/sunset countdown, and wind. Thunderstorm,
-drizzle, rain, and snow conditions use condition-specific icons when the API
-reports a matching weather code; other conditions use the cloud-cover icon.
+The message includes current conditions, temperature, humidity, pressure,
+visibility, sunrise/sunset countdown, and wind. Thunderstorm, drizzle, rain,
+and snow conditions use condition-specific icons when the API reports a
+matching weather code. Rain conditions show the hourly rainfall rate from
+`rain.1h`, converted from millimeters to inches per hour. If that field is
+unavailable, the rain icon is paired with the reported cloud coverage.
+Other conditions use the cloud-cover icon and percentage.
 
 The displayed `Low` and `High` come from OpenWeatherMap's current-conditions
 `main.temp_min` and `main.temp_max` fields. They are not a daily forecast.
@@ -24,6 +27,12 @@ Example:
 👁️ 6.2mi
 🌇 0h17m
 🌬️ 8.0mph ➡️E
+```
+
+Rain-rate example:
+
+```text
+ⓘ 🌧️ 1.80in/h very heavy rain, feels like 37.56°F
 ```
 
 ## Prerequisites

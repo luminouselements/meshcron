@@ -186,7 +186,15 @@ def format_weather_message(weather_data, city_name):
         }
         condition_group = condition_id // 100 if isinstance(condition_id, int) else None
         if condition_group in condition_icons:
-            cloud_text = f"{condition_icons[condition_group]} {clouds}%"
+            if condition_group == 5:
+                rain_hourly_mm = weather_data.get('rain', {}).get('1h')
+                if rain_hourly_mm is not None:
+                    rain_hourly_inches = rain_hourly_mm / 25.4
+                    cloud_text = f"🌧️ {rain_hourly_inches:.2f}in/h"
+                else:
+                    cloud_text = f"{condition_icons[condition_group]} {clouds}%"
+            else:
+                cloud_text = f"{condition_icons[condition_group]} {clouds}%"
 
         visibility_miles = visibility_meters / 1609.344
 
