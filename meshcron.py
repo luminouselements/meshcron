@@ -141,6 +141,7 @@ def format_weather_message(weather_data, city_name):
         weather_condition = weather_data['weather'][0]
         description = weather_condition['description']
         condition_id = weather_condition.get('id')
+        condition_main = weather_condition.get('main')
         main_data = weather_data['main']
         temp = main_data['temp']
         feels_like = main_data['feels_like']
@@ -184,17 +185,24 @@ def format_weather_message(weather_data, city_name):
             5: "🌧️",
             6: "🌨️",
         }
+        rain_hourly_mm = weather_data.get('rain', {}).get('1h')
+        has_measured_rain = (
+            isinstance(rain_hourly_mm, (int, float))
+            and not isinstance(rain_hourly_mm, bool)
+            and rain_hourly_mm >= 0.2
+        )
         condition_group = condition_id // 100 if isinstance(condition_id, int) else None
+        is_rain_condition = condition_group == 5 or condition_main == 'Rain'
         if condition_group in condition_icons:
             if condition_group == 5:
-                rain_hourly_mm = weather_data.get('rain', {}).get('1h')
-                if rain_hourly_mm is not None:
+                if has_measured_rain:
                     rain_hourly_inches = rain_hourly_mm / 25.4
                     cloud_text = f"🌧️ {rain_hourly_inches:.2f}in/h"
-                else:
-                    cloud_text = f"{condition_icons[condition_group]} {clouds}%"
             else:
                 cloud_text = f"{condition_icons[condition_group]} {clouds}%"
+
+        if is_rain_condition and not has_measured_rain:
+            description = "Overcast" if clouds >= 70 else "Cloudy"
 
         visibility_miles = visibility_meters / 1609.344
 

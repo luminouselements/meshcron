@@ -10,7 +10,8 @@ visibility, sunrise/sunset countdown, and wind. Thunderstorm, drizzle, rain,
 and snow conditions use condition-specific icons when the API reports a
 matching weather code. Rain conditions show the hourly rainfall rate from
 `rain.1h`, converted from millimeters to inches per hour. If that field is
-unavailable, the rain icon is paired with the reported cloud coverage.
+unavailable or reports less than 0.2 mm/h, the display text is downgraded to
+`Cloudy` or `Overcast` based on the reported cloud coverage.
 Other conditions use the cloud-cover icon and percentage.
 
 The displayed `Low` and `High` come from OpenWeatherMap's current-conditions
